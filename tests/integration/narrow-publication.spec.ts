@@ -13,7 +13,7 @@ test.use({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
 test('Опубликованный текст помещается на экране шириной 360 px', async ({ publisherApi, articleView }) => {
   await test.step('Публикуем страницу с длинными фрагментами без пробелов', async () => {
     expect((await publisherApi.saveDraft(publication)).status()).toBe(303);
-    expect((await publisherApi.publish()).status()).toBe(303);
+    expect((await publisherApi.publish('1')).status()).toBe(303);
   });
 
   await test.step('Посетитель без входа видит точный текст без горизонтального переполнения', async () => {

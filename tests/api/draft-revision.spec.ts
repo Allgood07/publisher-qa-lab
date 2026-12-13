@@ -10,7 +10,7 @@ test('Устаревшая запись возвращает 409 и не мен�
   expect(initial.status()).toBe(200);
   expect(initial.headers()[revisionHeader]).toBe('0');
   expect((await publisherApi.saveDraft(v1)).status()).toBe(303); // Клиент без ревизии.
-  expect((await publisherApi.publish()).status()).toBe(303);
+  expect((await publisherApi.publish('1')).status()).toBe(303);
 
   const [a, b] = await Promise.all([publisherApi.readEditor(), publisherApi.readEditor()]);
   for (const response of [a, b]) expect(response.status()).toBe(200);
