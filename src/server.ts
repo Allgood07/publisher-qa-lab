@@ -38,6 +38,15 @@ function draftConflict(submitted: Content): string {
 ${editorFields(submitted, true)}`;
 }
 
+function publishConflict(): string {
+  return `<h1>Редактор</h1>
+<p role="alert">Черновик изменился. Страница не опубликована.</p>
+<p>Проверьте актуальные заголовок и текст перед новой публикацией.</p>
+<p><a href="/editor" target="_blank" rel="noopener">Открыть актуальный черновик в новой вкладке</a></p>`;
+}
+
+const revisionPattern = /^(0|[1-9][0-9]*)$/;
+
 function editor(notice: string | null): string {
   const status = notice === 'saved' ? '<p role="status">Черновик сохранён</p>'
     : notice === 'published' && published ? '<p role="status">Опубликовано</p>' : '';
@@ -49,7 +58,10 @@ ${status}
   <button>Сохранить черновик</button>
 </form>
 ${draft ? `<p><a href="/preview">Предпросмотр</a></p>
-<form action="/publish" method="post"><button>Опубликовать</button></form>` : ''}
+<form action="/publish" method="post">
+  <input type="hidden" name="baseRevision" value="${draftRevision}">
+  <button>Опубликовать</button>
+</form>` : ''}
 ${published ? `<p><a href="${publicPath}">Открыть публичную страницу</a></p>` : ''}`;
 }
 
@@ -92,7 +104,7 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
     if (!title?.trim() || !body?.trim()) return html(response, 400, '<h1>Заполните заголовок и текст</h1>');
     const baseRevision = form.get('baseRevision');
     if (baseRevision !== null) {
-      if (form.getAll('baseRevision').length !== 1 || !/^(0|[1-9][0-9]*)$/.test(baseRevision)) {
+      if (form.getAll('baseRevision').length !== 1 || !revisionPattern.test(baseRevision)) {
         return html(response, 400, '<h1>Некорректная ревизия черновика</h1>');
       }
       if (baseRevision !== draftRevision.toString()) return html(response, 409, draftConflict({ title, body }));
@@ -102,6 +114,12 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
     return redirect(response, '/editor?notice=saved');
   }
   if (request.method === 'POST' && url.pathname === '/publish' && draft) {
+    const form = await readForm(request);
+    const revisions = form?.getAll('baseRevision') ?? [];
+    if (revisions.length !== 1 || !revisionPattern.test(revisions[0])) {
+      return html(response, 400, '<h1>Некорректная ревизия черновика</h1>');
+    }
+    if (revisions[0] !== draftRevision.toString()) return html(response, 409, publishConflict());
     published = { ...draft };
     return redirect(response, '/editor?notice=published');
   }
