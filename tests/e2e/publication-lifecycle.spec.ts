@@ -7,7 +7,7 @@ const v2 = { title: 'Обновление расписания', body: 'Втор
 test('Повторная публикация заменяет V1 на сохранённую V2', async ({ publisherApi, editor, withVisitor }) => {
   await test.step('Публикуем V1 через API и сверяем публичные данные', async () => {
     expect((await publisherApi.saveDraft(v1)).status()).toBe(303);
-    expect((await publisherApi.publish()).status()).toBe(303);
+    expect((await publisherApi.publish('1')).status()).toBe(303);
     await withVisitor(async (visitor) => {
       expect((await visitor.openPublic())?.status()).toBe(200);
       await expectContent(visitor, v1);

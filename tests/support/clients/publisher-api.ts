@@ -21,8 +21,16 @@ export class PublisherApi {
     });
   }
 
-  publish() {
-    return this.request.post('/publish', { maxRedirects: 0 });
+  publish(baseRevision: string) {
+    return this.publishEncoded(new URLSearchParams({ baseRevision }).toString());
+  }
+
+  publishEncoded(data: string) {
+    return this.request.post('/publish', {
+      data,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      maxRedirects: 0,
+    });
   }
 
   readPreview() {

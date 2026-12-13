@@ -9,7 +9,7 @@ const merged = { title: v2.title, body: `${v2.body}\n${staleEdit.body}` };
 
 test('Устаревшая вкладка сохраняет ввод, а автор переносит правку в свежий черновик', async ({ context, editor: first, publisherApi, withVisitor }) => {
   expect((await publisherApi.saveDraft(v1)).status()).toBe(303);
-  expect((await publisherApi.publish()).status()).toBe(303);
+  expect((await publisherApi.publish('1')).status()).toBe(303);
   const second = new EditorPage(await context.newPage());
   await first.open();
   await second.open();

@@ -20,7 +20,7 @@ test('Отклонённая правка сохраняет прежний че
 
   await test.step('Через API публикуем V1 и сохраняем V2; сверяем исходное состояние', async () => {
     expect((await publisherApi.saveDraft(published)).status()).toBe(303);
-    expect((await publisherApi.publish()).status()).toBe(303);
+    expect((await publisherApi.publish('1')).status()).toBe(303);
     expect((await publisherApi.saveDraft(draft)).status()).toBe(303);
     await expectVersions();
   });
