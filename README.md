@@ -23,7 +23,7 @@
 
 В [ручной серии Reviewer](https://github.com/Allgood07/publisher-qa-lab/blob/ec1b5ce9fc45d7b2d33957957953f10a83c390a4/reports/reviewer-eval-423a2b5.md#результат) было восемь задач по три попытки — 24 ответа, не 24 разных задачи. Все вердикты совпали с эталоном; разметку сверяла другая модель, не человек. Вывод: использовать Reviewer как вспомогательную проверку на подобных коротких diff, не для автоматического одобрения.
 
-Сохранённые ответы можно пересчитать локально без модели: `node evals/reviewer/score.mjs reports/reviewer-eval-423a2b5-run.json`. [Задание CI для проверки корпуса и пересчёта](https://github.com/Allgood07/publisher-qa-lab/blob/73a5560c45db97b433007f2aa5ffad12c388e81f/.github/workflows/qa.yml#L12-L30) добавлено в `portfolio-finish` на `73a5560`; в проверенном `main` его нет.
+Сохранённые ответы можно пересчитать локально без модели: `node evals/reviewer/score.mjs reports/reviewer-eval-423a2b5-run.json`. [Отдельное задание CI](.github/workflows/qa.yml) проверяет корпус и пересчитывает сохранённую разметку без запросов к модели.
 
 ## Запуск
 
